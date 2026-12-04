@@ -1,0 +1,77 @@
+{
+  "best_epoch": 7,
+  "checkpoint_bytes": 23237278,
+  "checkpoint_hf_commit": "0441925b6d6742025de49c195d3873966b42ce95",
+  "checkpoint_hf_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/early_dct_degradation_final/best.pt",
+  "checkpoint_hf_repo": "lucashwang0102/wgn-checkpoints",
+  "checkpoint_sha256": "1966fe95fa0f6c1ada6fc28e165120c50dc8624fa5052fe28d9d4b1530002f61",
+  "checkpoint_url": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/early_dct_degradation_final/best.pt",
+  "completed_epochs": 25,
+  "experiment": "EXP-007-DCT-DEGRADATION-WGN",
+  "files": [
+    {
+      "bytes": 781,
+      "name": "CHECKPOINT.json",
+      "sha256": "5052cae6c8d0eb532f85dad4c72eb7e00a83875ca0ed74d39cb9b2023553411f"
+    },
+    {
+      "bytes": 583,
+      "name": "environment.json",
+      "sha256": "f7de76bef4f167a99831111207b8cfb0a282c5ac098af11ebf7b6e52dd5d0f8f"
+    },
+    {
+      "bytes": 1547,
+      "name": "evaluation.json",
+      "sha256": "d5c41b20fdd104051eb5b5fe3bbba55c4a3f560c05ddf9d19d6a1b0c24449f5b"
+    },
+    {
+      "bytes": 3179,
+      "name": "evaluation.log",
+      "sha256": "2691d50f9ce5e3bfb172d2dddaec1646937ba31be3fc6fd53150fa455bfa87c3"
+    },
+    {
+      "bytes": 11619,
+      "name": "metrics.jsonl",
+      "sha256": "31e4eba3dc8abf9e48ee33f6ff1ec4f8204abe09674b9e8210be91d06ffe69ec"
+    },
+    {
+      "bytes": 521,
+      "name": "progress.json",
+      "sha256": "3bb4c0d07552ece7965601b67d360449b353a5b62843656dcfbef2fca8772273"
+    },
+    {
+      "bytes": 1347,
+      "name": "resolved_config.yaml",
+      "sha256": "84333773423868882fb11b72145453f13c722f5c3723fbf8b4ea38e92c8958af"
+    },
+    {
+      "bytes": 60760,
+      "name": "source.patch",
+      "sha256": "877e45a9f7895a62c471f9dfd6e201786268fba0beccc769ee34dd86b82cce0f"
+    },
+    {
+      "bytes": 497,
+      "name": "summary.json",
+      "sha256": "8bcb20a809911f22ea5378a1f8ed011cccc56dadde4120159937b0545ea1c1c3"
+    },
+    {
+      "bytes": 55063,
+      "name": "training.log",
+      "sha256": "f475e5e9d8628dba0c04367c86600a9d4c2a984aeba4e61d542c5eb4fac1d1b3"
+    },
+    {
+      "bytes": 812,
+      "name": "SHA256SUMS.txt",
+      "sha256": "48d792109e20e1e35308f8ea1e4ad0fa79f58a9d082a4d053e1a1022b60801e5"
+    }
+  ],
+  "method": "early_dct_degradation",
+  "path_mapping": "Local filesystem paths were made portable. Dataset and checkpoint fingerprints were preserved.",
+  "run_name": "early_dct_degradation_final",
+  "schema_version": 2,
+  "seed": 1024,
+  "source_base_commit": "815873525fbefae90fbf2b005d0d68d35078eb5c",
+  "source_patch": "Publication snapshot of the experiment code relative to source_base_commit (apply with git apply --unidiff-zero).",
+  "status": "complete",
+  "training_manifest_sha256": "f401d2b1ca01ee745b5c6d7b7020344e9cf4a7320afbbdab4658f86ed560efbe"
+}

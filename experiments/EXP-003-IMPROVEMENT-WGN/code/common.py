@@ -18,6 +18,14 @@ REPO = ROOT.parents[2]
 BASE = REPO / 'experiments' / 'EXP-002-WGN' / 'reproduction' / 'code'
 sys.path.insert(0, str(BASE / 'src'))
 
+FREQUENCY_CODE = REPO / 'experiments' / 'EXP-006-DCT-WGN' / 'code'
+sys.path.append(str(FREQUENCY_CODE))
+LATE_FREQUENCY_METHODS = ('dct_band_energy', 'local_energy_control')
+EARLY_FREQUENCY_METHODS = ('early_dct_band_energy', 'early_local_energy_control')
+EARLY_DCT_DEGRADATION = 'early_dct_degradation'
+FREQUENCY_BRANCH_METHODS = (*LATE_FREQUENCY_METHODS, *EARLY_FREQUENCY_METHODS, EARLY_DCT_DEGRADATION)
+DEGRADATION_METHODS = ('degradation_control', 'degradation_consistency', EARLY_DCT_DEGRADATION)
+
 
 def seed_all(seed):
     random.seed(seed)
@@ -67,6 +75,20 @@ def make_model(config, pretrained=None):
     from models import GradientWGN
     from wgn.model import WaveletGuidedNetwork
     setting = config['model']
-    cls = GradientWGN if config['method'] == 'gradient' else WaveletGuidedNetwork
-    return cls(pretrained=setting['pretrained'] if pretrained is None else pretrained,
-               backbone_name=setting['backbone'], gate_hidden_dim=setting['gate_hidden_dim'])
+    method = config['method']
+    options = {
+        'pretrained': setting['pretrained'] if pretrained is None else pretrained,
+        'backbone_name': setting['backbone'],
+        'gate_hidden_dim': setting['gate_hidden_dim'],
+    }
+    if method in FREQUENCY_BRANCH_METHODS:
+        from frequency_wgn import FrequencyBranchWGN
+        uses_early_stage = method in EARLY_FREQUENCY_METHODS or method == EARLY_DCT_DEGRADATION
+        energy_stage = setting['energy_stage'] if uses_early_stage else None
+        return FrequencyBranchWGN(
+            use_dct=method in ('dct_band_energy', 'early_dct_band_energy', EARLY_DCT_DEGRADATION),
+            energy_stage=energy_stage,
+            **options,
+        )
+    cls = GradientWGN if method == 'gradient' else WaveletGuidedNetwork
+    return cls(**options)

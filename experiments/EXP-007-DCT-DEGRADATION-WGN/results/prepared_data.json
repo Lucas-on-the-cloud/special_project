@@ -1,0 +1,25 @@
+{
+  "archive_sha256": {
+    "ffpp-000.tar": "0ef47b2a2c6184b08fde3391bb7e865ca884bdfb0f4f72d6a0801e9ce053e841",
+    "ffpp-001.tar": "7ec320b5df533c4a08dceec3c18debf3ce56a5b756eae2f7ba22306d913e1d77",
+    "ffpp-002.tar": "ca8fc7a7a0ba42ffc73f40eb461ffccec9ff57d0a333303f2578af19d384f8dd",
+    "ffpp-003.tar": "1d72c903a3d2a10e9ffe570b78f2683a44bc295978c04434fd6a932b42790b20"
+  },
+  "data_root": "C:/sp/data",
+  "decoded_frames": 180000,
+  "groups": {
+    "FF-DF c23": 10000,
+    "FF-DF c40": 10000,
+    "FF-F2F c23": 10000,
+    "FF-F2F c40": 10000,
+    "FF-FS c23": 10000,
+    "FF-FS c40": 10000,
+    "FF-FSh c23": 10000,
+    "FF-FSh c40": 10000,
+    "FF-NT c23": 10000,
+    "FF-NT c40": 10000,
+    "FF-real c23": 40000,
+    "FF-real c40": 40000
+  },
+  "manifest_sha256": "f401d2b1ca01ee745b5c6d7b7020344e9cf4a7320afbbdab4658f86ed560efbe"
+}

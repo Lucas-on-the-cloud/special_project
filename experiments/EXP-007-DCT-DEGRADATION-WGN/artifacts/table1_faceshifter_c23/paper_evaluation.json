@@ -1,0 +1,14 @@
+{
+  "checkpoint_sha256": "74e1d0ed1383ce66f243de00ff4698d4e07de54d33f366fbeb697acc0b080f1f",
+  "label": "FaceShifter c23",
+  "metrics": {
+    "accuracy": 0.9837142857142858,
+    "auc": 0.9863235969387755,
+    "frames": 7000,
+    "loss": 0.07796077331047023,
+    "video_accuracy": 0.9678571428571429,
+    "video_auc": 0.9991326530612245,
+    "videos": 280
+  },
+  "table": 1
+}

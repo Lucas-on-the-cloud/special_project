@@ -1,0 +1,77 @@
+{
+  "best_epoch": 18,
+  "checkpoint_bytes": 23236894,
+  "checkpoint_hf_commit": "0441925b6d6742025de49c195d3873966b42ce95",
+  "checkpoint_hf_path": "experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+  "checkpoint_hf_repo": "lucashwang0102/wgn-checkpoints",
+  "checkpoint_sha256": "8ca11b3b7070cd820800a43245f5efbb95fba96a24a958b1a777f62a869f2ae3",
+  "checkpoint_url": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+  "completed_epochs": 25,
+  "experiment": "EXP-006-DCT-WGN",
+  "files": [
+    {
+      "bytes": 745,
+      "name": "CHECKPOINT.json",
+      "sha256": "cb71184cc7ab5bcf53c327ae06157107cf6c9cfa53a62f1c06ceb1dc1fa33b8c"
+    },
+    {
+      "bytes": 583,
+      "name": "environment.json",
+      "sha256": "7f5b227ad0068d19e9196b4c396537677160321679231f8ffbcc4fd7cf726d72"
+    },
+    {
+      "bytes": 1534,
+      "name": "evaluation.json",
+      "sha256": "298787dd0de8c6f8695f7688579716c69168b529b5d61e931ef1ded5bf48f8aa"
+    },
+    {
+      "bytes": 3154,
+      "name": "evaluation.log",
+      "sha256": "7d16f7599da7bffe20cc39c85c4fc9440e87947fb6453d353511d1c0fd5de9fc"
+    },
+    {
+      "bytes": 11256,
+      "name": "metrics.jsonl",
+      "sha256": "3f7fcf10b30ab035cac024f39075d5126e32f8123b6092f3b7aa3f93af96c57b"
+    },
+    {
+      "bytes": 522,
+      "name": "progress.json",
+      "sha256": "704e608ddfd28b42eb94eaa342a2e3497bfbdde9d4a4d7f991ef2137f8a9450a"
+    },
+    {
+      "bytes": 1092,
+      "name": "resolved_config.yaml",
+      "sha256": "c6dd3ee2004e76f358feab67cab449d8e9e33bc8326f376a62013e9b072a5381"
+    },
+    {
+      "bytes": 30281,
+      "name": "source.patch",
+      "sha256": "dfcf5a819c75f32e88a4d43729d2f1e9849a93cc638e184a2e53d08cb6c5d29f"
+    },
+    {
+      "bytes": 498,
+      "name": "summary.json",
+      "sha256": "3ad64942386234375ff67e670891e18de01e7648c0c2344ec1ddf4cd7e5c01a6"
+    },
+    {
+      "bytes": 55383,
+      "name": "training.log",
+      "sha256": "c64135f13f5233f6c26d9ef7fc61527b9a832182ce40a51e48b4d70f2cfa2aab"
+    },
+    {
+      "bytes": 812,
+      "name": "SHA256SUMS.txt",
+      "sha256": "66a40c67ff0a8215df3fb843b5bff69f2f3d56748099fb3e3a150707add83af4"
+    }
+  ],
+  "method": "early_dct_band_energy",
+  "path_mapping": "Local filesystem paths were made portable. Dataset and checkpoint fingerprints were preserved.",
+  "run_name": "early_dct_band_energy_final",
+  "schema_version": 2,
+  "seed": 1024,
+  "source_base_commit": "815873525fbefae90fbf2b005d0d68d35078eb5c",
+  "source_patch": "Publication snapshot of the experiment code relative to source_base_commit (apply with git apply --unidiff-zero).",
+  "status": "complete",
+  "training_manifest_sha256": "f401d2b1ca01ee745b5c6d7b7020344e9cf4a7320afbbdab4658f86ed560efbe"
+}

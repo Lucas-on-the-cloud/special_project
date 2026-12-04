@@ -1,0 +1,12 @@
+{
+  "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt",
+  "bytes": 23245534,
+  "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt",
+  "remote_path": "experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt",
+  "repo_id": "lucashwang0102/wgn-checkpoints",
+  "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+  "schema_version": 1,
+  "sha256": "32dbaee06467c063973d20550b762a4622dba03436b39b8408a6b25347a7ab4d",
+  "storage": "huggingface_public_model_repo",
+  "uploaded_at": "2026-12-04T14:38:00+08:00"
+}

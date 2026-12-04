@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path
-import time
 
 import common
 import torch
@@ -14,7 +14,47 @@ from preflight import inspect
 from train import evaluate, loader
 
 
-def evaluate_run(run, config_path):
+def primary_targets(config):
+    _, _, test = build_datasets(config)
+    yield 'FF++ c23', test
+    for target in config.get('external', []):
+        if not Path(target['json']).exists():
+            yield target['dataset'], None
+            continue
+        yield from external_datasets(dict(config, external=[target]))
+
+
+def additional_targets(config):
+    c40 = json.loads(Path(config['data']['json']).read_text())['FaceForensics++']
+    groups = ('FF-real', 'FF-DF', 'FF-F2F', 'FF-FS', 'FF-NT')
+    if all(c40[group]['test'].get('c40') for group in groups):
+        control = copy.deepcopy(config)
+        control['data']['compression'] = 'c40'
+        _, _, test = build_datasets(control)
+        yield 'FF++ c40', test
+    else:
+        yield 'FF++ c40', None
+    for compression in ('c23', 'c40'):
+        name = f'FaceShifter {compression} (held-out)'
+        if not c40.get('FF-FSh', {}).get('test', {}).get(compression):
+            yield name, None
+            continue
+        target = copy.deepcopy(config)
+        target['data'].update(compression=compression, manipulations=['FF-FSh'])
+        _, _, test = build_datasets(target)
+        yield name, test
+
+
+def report_batches(batches, name, total):
+    frames = 0
+    for index, batch in enumerate(batches, 1):
+        yield batch
+        frames += len(batch['label'])
+        if index == 1 or index % 256 == 0 or frames == total:
+            print(f'EVAL_PROGRESS {name}: {frames:,}/{total:,} frames', flush=True)
+
+
+def evaluate_run(run, config_path, *, primary_only=False):
     run=Path(run)
     config=config_load(config_path)
     if not (run/'summary.json').exists():
@@ -32,7 +72,7 @@ def evaluate_run(run, config_path):
     model=make_model(config,pretrained=False).cuda().eval()
     model.load_state_dict(torch.load(run/'best.pt',map_location='cpu',weights_only=False)['model'])
 
-    def run_target(name,dataset,manifest_path):
+    def run_target(name,dataset):
         # Adding c40/FaceShifter to the shared JSON does not change the c23 test set.
         identity=hashlib.sha256(json.dumps([(str(r.path),r.label,r.manipulation,r.video)
                                            for r in dataset.records]).encode()).hexdigest()
@@ -41,40 +81,26 @@ def evaluate_run(run, config_path):
                 raise ValueError(f'Evaluation dataset changed after locked test: {name}')
             return
         inspect(dataset,name,full_decode=False)
-        measured=evaluate(model,loader(dataset,config))
+        batches = loader(dataset, config)
+        if primary_only:
+            batches = report_batches(batches, name, len(dataset))
+        measured=evaluate(model,batches)
         result['datasets'][name]={'manifest_sha256':identity,**measured}
         atomic_json(output,result)
         print(f'EVALUATED {name} '+json.dumps(measured),flush=True)
 
-    _,_,test=build_datasets(config)
-    run_target('FF++ c23',test,config['data']['json'])
-    pending=[]
-    for target in config.get('external',[]):
-        if not Path(target['json']).exists():
-            pending.append(target['dataset'])
-            continue
-        local=dict(config,external=[target])
-        name,dataset=next(external_datasets(local))
-        run_target(name,dataset,target['json'])
-    c40=json.loads(Path(config['data']['json']).read_text())['FaceForensics++']
-    if all('c40' in c40[group]['test'] and c40[group]['test']['c40'] for group in ['FF-real','FF-DF','FF-F2F','FF-FS','FF-NT']):
-        import copy
-        control=copy.deepcopy(config)
-        control['data']['compression']='c40'
-        _,_,test=build_datasets(control)
-        run_target('FF++ c40',test,config['data']['json'])
-    else:
-        pending.append('FF++ c40')
-    for compression in ['c23','c40']:
-        name=f'FaceShifter {compression} (held-out)'
-        if not c40.get('FF-FSh',{}).get('test',{}).get(compression):
+    pending = []
+    for name, dataset in primary_targets(config):
+        if dataset is None:
             pending.append(name)
-            continue
-        import copy
-        target=copy.deepcopy(config)
-        target['data'].update(compression=compression,manipulations=['FF-FSh'])
-        _,_,test=build_datasets(target)
-        run_target(name,test,config['data']['json'])
+        else:
+            run_target(name, dataset)
+    if not primary_only:
+        for name, dataset in additional_targets(config):
+            if dataset is None:
+                pending.append(name)
+            else:
+                run_target(name, dataset)
     result['pending']=pending
     atomic_json(output,result)
     del model
@@ -86,5 +112,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--run',required=True)
     parser.add_argument('--config',required=True)
+    parser.add_argument('--primary-only', action='store_true')
     args=parser.parse_args()
-    evaluate_run(args.run,args.config)
+    evaluate_run(args.run, args.config, primary_only=args.primary_only)

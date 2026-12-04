@@ -39,6 +39,18 @@ adjacent GitHub `CHECKPOINT.json` or the central registry.
 | EXP-003 temporal control | [temporal_control_final/best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-003-IMPROVEMENT-WGN/artifacts/temporal_control_final/best.pt) |
 | EXP-003 degradation consistency | [degradation_consistency_final/best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-003-IMPROVEMENT-WGN/artifacts/degradation_consistency_final/best.pt) |
 | EXP-003 degradation control | [degradation_control_final/best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-003-IMPROVEMENT-WGN/artifacts/degradation_control_final/best.pt) |
+| EXP-006 dct band energy | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/dct_band_energy_final/best.pt) |
+| EXP-006 local energy control | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt) |
+| EXP-006 early dct band energy | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt) |
+| EXP-006 early local energy control | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/early_local_energy_control_final/best.pt) |
+| EXP-007 early dct degradation | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/early_dct_degradation_final/best.pt) |
+| EXP-007 table3 df | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_df/best.pt) |
+| EXP-007 table3 f2f | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_f2f/best.pt) |
+| EXP-007 table3 fs | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_fs/best.pt) |
+| EXP-007 table3 nt | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt) |
+| EXP-007 table1 ffpp c40 | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_ffpp_c40/best.pt) |
+| EXP-007 table1 faceshifter c23 | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c23/best.pt) |
+| EXP-007 table1 faceshifter c40 | [best.pt](https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c40/best.pt) |
 
 New final runs are added by the publisher. A publication is successful only
 after Hugging Face hash verification and GitHub metadata verification both pass.

@@ -1,0 +1,12 @@
+{
+  "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+  "bytes": 23236894,
+  "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+  "remote_path": "experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+  "repo_id": "lucashwang0102/wgn-checkpoints",
+  "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+  "schema_version": 1,
+  "sha256": "8ca11b3b7070cd820800a43245f5efbb95fba96a24a958b1a777f62a869f2ae3",
+  "storage": "huggingface_public_model_repo",
+  "uploaded_at": "2026-12-04T14:38:00+08:00"
+}

@@ -1,0 +1,131 @@
+% Compile with XeLaTeX or Tectonic. Keep exp006-auc-deltas.pdf beside this file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=21mm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,booktabs,graphicx,xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\definecolor{ink}{HTML}{142F3B}
+\definecolor{teal}{HTML}{21685B}
+\definecolor{rust}{HTML}{963F35}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\gain}[1]{\textcolor{teal}{#1}}
+\newcommand{\loss}[1]{\textcolor{rust}{#1}}
+
+\begin{document}
+
+\noindent{\sffamily\bfseries\textcolor{teal}{EXP-006 · BÁO CÁO THỰC NGHIỆM}}\hfill
+{\sffamily\small 03/12/2026}
+
+{\sffamily\color{ink}\LARGE\bfseries Đánh giá nhánh DCT song song với WGSA trong WGN\par}
+
+\textbf{Kết quả chính.} WGN+DCT đạt \textbf{71,20\% video AUC trung bình}
+trên ba tập ngoài miền huấn luyện. Kết quả cao hơn WGN tái lập ở EXP-002
+\textbf{0,75 điểm phần trăm} và thấp hơn đối chứng cùng số tham số
+\textbf{0,42 điểm}. So với số công bố trong bài WGN gốc, điểm AUC của nhánh DCT
+cao hơn ở WildDeepfake, thấp hơn ở Celeb-DF v2 và DFDC.
+
+\section{Kiến trúc và giao thức}
+
+WGN dùng MobileViT-S tạo bản đồ đặc trưng $F$. WGSA dùng Haar DWT và IDWT để
+tạo mặt nạ $A$, rồi WGN hợp nhất $F$ với $F\odot A$ qua tích chập $1\times1$~\cite{wgn}.
+EXP-006 thêm một nhánh song song nhận cùng $F$. Nhánh chiếu $F$ xuống bốn kênh,
+áp dụng DCT-II trực chuẩn lên cửa sổ chồng lấn $5\times5$ đã trừ trung bình,
+loại DC và tính tỷ lệ năng lượng ở ba dải tần. Mười hai bản đồ năng lượng
+được nối với $F$ và $F\odot A$ trước lớp hợp nhất. Thiết kế áp dụng thống kê
+DCT cục bộ đã có tiền lệ trong F$^3$-Net~\cite{f3net} vào kiến trúc WGN.
+
+Đối chứng dùng cùng phép chiếu, cửa sổ, chuẩn hóa và độ rộng hợp nhất, với
+năng lượng được nhóm theo tâm và hai vòng không gian. Hai biến thể có
+5.769.033 tham số, tăng 10.240 so với WGN tái lập. Cả hai train trên FF++ c23
+trong 25 epoch với seed 1024 và batch 32. Checkpoint được chọn theo accuracy
+trên validation FF++ c23. Cả ba checkpoint được đánh giá trên cùng 325.554
+khung hình, với fingerprint của từng tập trùng nhau.
+
+\section{Kết quả AUC}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{AUC (\%) của WGN gốc và ba mô hình được đánh giá trong dự án.}
+\label{tab:auc}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Tập kiểm thử & Số video & WGN gốc & EXP-002 & Đối chứng & WGN+DCT & $\Delta$ so với gốc \\
+\midrule
+Celeb-DF v2 & 518    & 77,62 & 70,12 & 70,57 & \textbf{72,08} & \loss{$-5{,}54$} \\
+DFDC        & 4.704  & 70,41 & 69,67 & 71,51 & \textbf{69,42} & \loss{$-0{,}99$} \\
+WildDeepfake & 806   & 68,65 & 71,55 & 72,78 & \textbf{72,09} & \gain{$+3{,}44$} \\
+\midrule
+\textbf{TB ba tập ngoài miền} & & \textbf{72,23} & \textbf{70,45}
+  & \textbf{71,62} & \textbf{71,20} & \loss{$-1{,}03$} \\
+\midrule
+FF++ c23 & 700 & 98,90 & 98,21 & 98,62 & \textbf{98,46} & \loss{$-0{,}44$} \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{\linewidth}\footnotesize
+Celeb-DF v2 dùng bản official-direct. Ba tập ngoài miền dùng video AUC trong
+đánh giá nội bộ. Điểm video là trung bình xác suất dự đoán theo khung hình.
+FF++ c23 dùng frame AUC. Dòng trung
+bình cho ba tập trọng số bằng nhau. Số gốc lấy từ Bảng 1 và Bảng 2 của WGN~\cite{wgn}.
+Các chênh lệch tính theo điểm phần trăm trước khi làm tròn.
+\end{minipage}
+\end{table}
+
+\newpage
+\section{Cải thiện theo từng tập dữ liệu}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{exp006-auc-deltas.pdf}
+\caption{Chênh lệch AUC của WGN+DCT trên ba tập ngoài miền. Hai mốc nội bộ
+dùng video AUC. Mốc WGN gốc dùng số công bố.}
+\label{fig:deltas}
+\end{figure}
+
+\textbf{So với WGN gốc.} WildDeepfake tăng \gain{3,44 điểm phần trăm}.
+Celeb-DF v2 giảm \loss{5,54}, DFDC giảm \loss{0,99} và FF++ c23
+giảm \loss{0,44} điểm. Trung bình ba tập ngoài miền thấp hơn số công bố
+\textbf{1,03 điểm}. Bảng 2 của bài gốc ghi AUC và để ngỏ cấp gộp dự đoán.
+Vì vậy, so sánh với paper là đối chiếu số công bố. Phần đo ảnh hưởng của
+nhánh DCT trong cùng giao thức dựa vào EXP-002 và đối chứng.
+
+\textbf{So với EXP-002.} DCT cải thiện Celeb-DF v2 ($+1{,}96$ điểm),
+WildDeepfake ($+0{,}54$) và FF++ c23 ($+0{,}25$), đồng thời giảm DFDC
+($-0{,}26$). Mức tăng trung bình \textbf{0,75 điểm} thấp hơn ngưỡng mục tiêu
+tối thiểu 3 điểm. Kết quả FF++ c23 nằm trong ngưỡng cho phép giảm tối đa
+1 điểm của giao thức EXP-006.
+
+\textbf{So với đối chứng cùng số tham số.} DCT cao hơn trên Celeb-DF v2
+($+1{,}52$ điểm) và thấp hơn trên DFDC ($-2{,}09$), WildDeepfake ($-0{,}69$)
+và FF++ c23 ($-0{,}16$). Đối chứng đạt trung bình \textbf{71,62\%}, cao nhất
+trong ba mô hình đánh giá nội bộ. Kết quả ở seed 1024 cho thấy lợi ích của
+nhánh DCT tập trung ở Celeb-DF v2. Lợi thế tổng quát hóa của DCT so với cách
+nhóm năng lượng theo không gian vẫn là câu hỏi mở qua các seed khác.
+
+{\small\textbf{Nguồn kết quả.} Ba tệp \texttt{evaluation.json} của EXP-006.
+SHA-256 checkpoint (12 ký tự đầu) của EXP-002, đối chứng và WGN+DCT lần lượt
+là \texttt{a914832d67de}, \texttt{32dbaee06467} và \texttt{429a3b0ca226}.
+Các kết quả trên dùng đầu vào sạch.}
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{1pt}
+\bibitem{wgn} T. Ghosh và R. Naskar. \textit{WGN: Wavelet-Guided Network for
+Efficient and Generalised Deepfake Detection}. CVPR Workshops, tr. 10984--10993, 2026.
+\href{https://openaccess.thecvf.com/content/CVPR2026W/PPMisDet/papers/Ghosh_WGN_Wavelet-Guided_Network_for_Efficient_and_Generalised_Deepfake_Detection_CVPRW_2026_paper.pdf}{Bài báo PDF}.
+\bibitem{f3net} Y. Qian, G. Yin, L. Sheng, Z. Chen và J. Shao.
+\textit{Thinking in Frequency: Face Forgery Detection by Mining Frequency-aware Clues}.
+ECCV, 2020. \href{https://arxiv.org/abs/2007.09355}{Bài báo}.
+\end{thebibliography}
+
+\end{document}

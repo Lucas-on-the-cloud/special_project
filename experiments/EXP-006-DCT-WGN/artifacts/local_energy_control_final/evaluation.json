@@ -1,0 +1,46 @@
+{
+  "checkpoint_sha256": "32dbaee06467c063973d20550b762a4622dba03436b39b8408a6b25347a7ab4d",
+  "datasets": {
+    "Celeb-DF-v2 official-direct": {
+      "accuracy": 0.644546332046332,
+      "auc": 0.6484372176165938,
+      "frames": 16576,
+      "loss": 2.924581070834893,
+      "manifest_sha256": "79bbe8a018cb7a17c722f599c5a2f3a16ae65c3d870f2ff54d0292584400f5e6",
+      "video_accuracy": 0.6988416988416989,
+      "video_auc": 0.7056510244547257,
+      "videos": 518
+    },
+    "DFDC": {
+      "accuracy": 0.6485361349117442,
+      "auc": 0.7004475589584204,
+      "frames": 132116,
+      "loss": 2.3609127059631407,
+      "manifest_sha256": "f8496140f757c42bb13a3bd393c2923f6da98b7d2cc3725f38c31f83c14b501b",
+      "video_accuracy": 0.6622023809523809,
+      "video_auc": 0.715060477874202,
+      "videos": 4704
+    },
+    "FF++ c23": {
+      "accuracy": 0.9460714285714286,
+      "auc": 0.986166693239796,
+      "frames": 11200,
+      "loss": 0.3287825014906851,
+      "manifest_sha256": "60e4213d680ffab6f200f8f2df2265b6ba388a2a30ee240724321f15ce9b4ead",
+      "video_accuracy": 0.9757142857142858,
+      "video_auc": 0.996109693877551,
+      "videos": 700
+    },
+    "WildDeepfake": {
+      "accuracy": 0.6950115294998249,
+      "auc": 0.7297307514015442,
+      "frames": 165662,
+      "loss": 2.449684168341028,
+      "manifest_sha256": "f0ac021a65b26f82756de03f8e395ec9c143d8506c3794a3d9a2a467b7e02ee9",
+      "video_accuracy": 0.6352357320099256,
+      "video_auc": 0.7277531411677753,
+      "videos": 806
+    }
+  },
+  "pending": []
+}

@@ -1,0 +1,14 @@
+{
+  "checkpoint_sha256": "0b270e3844317b033f4b9a161c25bac7574f82aa6b3c22bb030c5a067609b949",
+  "label": "FaceShifter c40",
+  "metrics": {
+    "accuracy": 0.951,
+    "auc": 0.9771036989795918,
+    "frames": 7000,
+    "loss": 0.20377647989988326,
+    "video_accuracy": 0.9464285714285714,
+    "video_auc": 0.9946938775510203,
+    "videos": 280
+  },
+  "table": 1
+}

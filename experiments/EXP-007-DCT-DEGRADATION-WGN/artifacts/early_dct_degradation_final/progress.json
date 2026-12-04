@@ -1,0 +1,19 @@
+{
+  "best_epoch": 7,
+  "best_val": {
+    "accuracy": 0.9471428571428572,
+    "auc": 0.9832228954081634,
+    "frames": 11200,
+    "loss": 0.20955183561726276,
+    "video_accuracy": 0.96,
+    "video_auc": 0.9891326530612244,
+    "videos": 700
+  },
+  "checkpoint": "best.pt",
+  "completed_epochs": 25,
+  "manifest_sha256": "f401d2b1ca01ee745b5c6d7b7020344e9cf4a7320afbbdab4658f86ed560efbe",
+  "method": "early_dct_degradation",
+  "pilot": false,
+  "status": "complete",
+  "wall_seconds_this_invocation": 9764.126002792967
+}

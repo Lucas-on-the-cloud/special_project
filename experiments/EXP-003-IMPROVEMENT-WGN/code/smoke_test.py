@@ -57,11 +57,13 @@ def check(config, mode):
     model.train()
     if config['method'] in ('temporal', 'temporal_control'):
         dataset = PairedDataset(train)
-    elif config['method'] in ('degradation_control', 'degradation_consistency'):
+    elif config['method'] in common.DEGRADATION_METHODS:
         dataset = DegradationPairDataset(train, config)
     else:
         dataset = train
     batch = next(iter(loader(dataset, config, training=True)))
+    if config['method'] in common.DEGRADATION_METHODS:
+        assert 'image_pair' in batch and 'path_pair' in batch
     if 'path_pair' in batch:
         if config['method'] in ('temporal', 'temporal_control'):
             assert all(a != b for a, b in zip(batch['path'], batch['path_pair']))
@@ -82,6 +84,8 @@ def check(config, mode):
         if config['method'] == 'gradient':
             assert model.gradient_projection[0].weight.grad.abs().sum() > 0
             assert model.branch_gate.weight.grad is not None
+        if config['method'] in common.FREQUENCY_BRANCH_METHODS:
+            assert model.energy_branch.projection.weight.grad.abs().sum() > 0
         optimizer.step()
     assert not torch.equal(before, model.classifier.weight)
     model.eval()

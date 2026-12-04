@@ -1,0 +1,27 @@
+{
+  "checkpoint_sha256": "1cbb5feb2d4a5ee02e8817fad6beb60ab7cf7299b7f7527763cc8dd10527489c",
+  "label": "FF-FS",
+  "results": {
+    "FF-DF": {
+      "accuracy": 0.8102857142857143,
+      "auc": 0.6756926020408163,
+      "frames": 7000
+    },
+    "FF-F2F": {
+      "accuracy": 0.8064285714285714,
+      "auc": 0.6223861607142858,
+      "frames": 7000
+    },
+    "FF-FS": {
+      "accuracy": 0.9907142857142858,
+      "auc": 0.9954195153061225,
+      "frames": 7000
+    },
+    "FF-NT": {
+      "accuracy": 0.7975714285714286,
+      "auc": 0.48659260204081634,
+      "frames": 7000
+    }
+  },
+  "table": 3
+}

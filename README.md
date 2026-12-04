@@ -14,7 +14,9 @@ special_project/
     ├── EXP-002-WGN/                WGN reproduction and frozen reference
     ├── EXP-003-IMPROVEMENT-WGN/    WGN improvement experiments
     ├── EXP-004-ADVERSARIAL-WGN/    Jia FAA evaluation of frozen WGN
-    └── EXP-005-STATATTACK-WGN/     Hou StatAttack/MStatAttack evaluation
+    ├── EXP-005-STATATTACK-WGN/     Hou StatAttack/MStatAttack evaluation
+    ├── EXP-006-DCT-WGN/           WGN with a parallel DCT frequency branch
+    └── EXP-007-DCT-DEGRADATION-WGN/  Early DCT with paired degradation
 ```
 
 ## Active experiments
@@ -33,13 +35,11 @@ are retained as historical evidence because its checkpoint was not preserved.
 ### EXP-003 — WGN improvement
 
 [`experiments/EXP-003-IMPROVEMENT-WGN/`](experiments/EXP-003-IMPROVEMENT-WGN/)
-contains all improvement code, configurations, reports, and candidate
-checkpoints. Gradient fusion, curriculum learning, temporal consistency, and
-the temporal sampling control are complete. Degradation robustness experiments
-are running.
+contains the completed gradient fusion, curriculum, temporal, and degradation
+experiments, with their code, reports, and candidate checkpoints.
 
 The current comparison is available in
-[`THREE-EXPERIMENT-COMPARISON.md`](experiments/EXP-003-IMPROVEMENT-WGN/results/THREE-EXPERIMENT-COMPARISON.md).
+[`RESULTS.md`](experiments/EXP-003-IMPROVEMENT-WGN/results/RESULTS.md).
 
 ### EXP-004 / EXP-005 — adversarial evaluation
 
@@ -59,6 +59,19 @@ are in the experiment folder. The former RCWG architecture draft is preserved
 in [the archive](docs/archive/exp005-rcwg-draft/ARCHIVE-NOTE.md). Both studies keep
 EXP-002 weights frozen; future defense design follows the evidence rather
 than the archived prototype.
+
+### EXP-006 — WGN architecture extension
+
+[`EXP-006`](experiments/EXP-006-DCT-WGN/) adds a local DCT band-energy branch
+parallel to WGSA. The primary endpoint is clean cross-dataset generalization
+against the frozen EXP-002 baseline. The late-feature comparison is complete,
+and the follow-up measured an earlier feature stage with a matched control.
+
+### EXP-007 — Early DCT with paired degradation
+
+[`EXP-007`](experiments/EXP-007-DCT-DEGRADATION-WGN/) combines the early DCT
+architecture from EXP-006 with the EXP-003 training recipe. It measures the
+gain over EXP-002 and the added value of DCT over degradation alone.
 
 ## Artifact policy
 

@@ -153,10 +153,142 @@
       "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
       "sha256": "9e8918e0721f57d15335be27f0739dc633797b8e191ac31447a9db9f4be58c65",
       "uploaded_at": "2026-10-20T20:19:32+07:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-006-DCT-WGN/artifacts/dct_band_energy_final/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/dct_band_energy_final/best.pt",
+      "bytes": 23245534,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-006-DCT-WGN/artifacts/dct_band_energy_final/best.pt",
+      "remote_path": "experiments/EXP-006-DCT-WGN/artifacts/dct_band_energy_final/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "429a3b0ca22637a7a68dc3be69dc23a2cc6b74bd82c841464202cfabe314b8dd",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+      "bytes": 23236894,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+      "remote_path": "experiments/EXP-006-DCT-WGN/artifacts/early_dct_band_energy_final/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "8ca11b3b7070cd820800a43245f5efbb95fba96a24a958b1a777f62a869f2ae3",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-006-DCT-WGN/artifacts/early_local_energy_control_final/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/early_local_energy_control_final/best.pt",
+      "bytes": 23236894,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-006-DCT-WGN/artifacts/early_local_energy_control_final/best.pt",
+      "remote_path": "experiments/EXP-006-DCT-WGN/artifacts/early_local_energy_control_final/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "5d368aea363593ac2ec047a44393e36fbef161d8594b53c2fc1c95a19d6b3b1d",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt",
+      "bytes": 23245534,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt",
+      "remote_path": "experiments/EXP-006-DCT-WGN/artifacts/local_energy_control_final/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "32dbaee06467c063973d20550b762a4622dba03436b39b8408a6b25347a7ab4d",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/early_dct_degradation_final/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/early_dct_degradation_final/best.pt",
+      "bytes": 23237278,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/early_dct_degradation_final/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/early_dct_degradation_final/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "1966fe95fa0f6c1ada6fc28e165120c50dc8624fa5052fe28d9d4b1530002f61",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c23/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c23/best.pt",
+      "bytes": 23237214,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c23/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c23/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "74e1d0ed1383ce66f243de00ff4698d4e07de54d33f366fbeb697acc0b080f1f",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c40/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c40/best.pt",
+      "bytes": 23237214,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c40/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_faceshifter_c40/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "0b270e3844317b033f4b9a161c25bac7574f82aa6b3c22bb030c5a067609b949",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_ffpp_c40/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_ffpp_c40/best.pt",
+      "bytes": 23237278,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_ffpp_c40/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table1_ffpp_c40/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "71d94d78c84ca0959bc4f9dd9168b76d2c09598efb7786e2cbb6860832ddb830",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_df/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_df/best.pt",
+      "bytes": 23237214,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_df/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_df/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "766f386f997a1565f9bd130bfb41e0a84c286fd631619fe1fb97dad1d9af0ba2",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_f2f/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_f2f/best.pt",
+      "bytes": 23237214,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_f2f/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_f2f/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "57c2fdb846953905f67213be2bbb3414d8a2d32ec7b6e7b2e5838a0b1dc86e1e",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_fs/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_fs/best.pt",
+      "bytes": 23237214,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_fs/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_fs/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "1cbb5feb2d4a5ee02e8817fad6beb60ab7cf7299b7f7527763cc8dd10527489c",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
+    },
+    {
+      "artifact_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt",
+      "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt",
+      "bytes": 23237214,
+      "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt",
+      "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt",
+      "repo_id": "lucashwang0102/wgn-checkpoints",
+      "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+      "sha256": "d20f3c050581fa1a26f2ec7d2cb27b20ea616e62a2277a09d5bb30ddc5278d4e",
+      "uploaded_at": "2026-12-04T14:38:00+08:00"
     }
   ],
   "private": false,
   "repo_id": "lucashwang0102/wgn-checkpoints",
   "schema_version": 1,
-  "updated_at": "2026-10-20T20:19:32+07:00"
+  "updated_at": "2026-12-04T14:38:00+08:00"
 }

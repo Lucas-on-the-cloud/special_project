@@ -1,0 +1,715 @@
+diff --git a/experiments/EXP-003-IMPROVEMENT-WGN/code/common.py b/experiments/EXP-003-IMPROVEMENT-WGN/code/common.py
+index 630fc58..41fd220 100644
+--- a/experiments/EXP-003-IMPROVEMENT-WGN/code/common.py
++++ b/experiments/EXP-003-IMPROVEMENT-WGN/code/common.py
+@@ -20,0 +21,8 @@ sys.path.insert(0, str(BASE / 'src'))
++FREQUENCY_CODE = REPO / 'experiments' / 'EXP-006-DCT-WGN' / 'code'
++sys.path.append(str(FREQUENCY_CODE))
++LATE_FREQUENCY_METHODS = ('dct_band_energy', 'local_energy_control')
++EARLY_FREQUENCY_METHODS = ('early_dct_band_energy', 'early_local_energy_control')
++EARLY_DCT_DEGRADATION = 'early_dct_degradation'
++FREQUENCY_BRANCH_METHODS = (*LATE_FREQUENCY_METHODS, *EARLY_FREQUENCY_METHODS, EARLY_DCT_DEGRADATION)
++DEGRADATION_METHODS = ('degradation_control', 'degradation_consistency', EARLY_DCT_DEGRADATION)
++
+@@ -70,3 +78,17 @@ def make_model(config, pretrained=None):
+-    cls = GradientWGN if config['method'] == 'gradient' else WaveletGuidedNetwork
+-    return cls(pretrained=setting['pretrained'] if pretrained is None else pretrained,
+-               backbone_name=setting['backbone'], gate_hidden_dim=setting['gate_hidden_dim'])
++    method = config['method']
++    options = {
++        'pretrained': setting['pretrained'] if pretrained is None else pretrained,
++        'backbone_name': setting['backbone'],
++        'gate_hidden_dim': setting['gate_hidden_dim'],
++    }
++    if method in FREQUENCY_BRANCH_METHODS:
++        from frequency_wgn import FrequencyBranchWGN
++        uses_early_stage = method in EARLY_FREQUENCY_METHODS or method == EARLY_DCT_DEGRADATION
++        energy_stage = setting['energy_stage'] if uses_early_stage else None
++        return FrequencyBranchWGN(
++            use_dct=method in ('dct_band_energy', 'early_dct_band_energy', EARLY_DCT_DEGRADATION),
++            energy_stage=energy_stage,
++            **options,
++        )
++    cls = GradientWGN if method == 'gradient' else WaveletGuidedNetwork
++    return cls(**options)
+diff --git a/experiments/EXP-003-IMPROVEMENT-WGN/code/evaluate.py b/experiments/EXP-003-IMPROVEMENT-WGN/code/evaluate.py
+index 695d77c..4f3b1ff 100644
+--- a/experiments/EXP-003-IMPROVEMENT-WGN/code/evaluate.py
++++ b/experiments/EXP-003-IMPROVEMENT-WGN/code/evaluate.py
+@@ -3,0 +4 @@ import argparse
++import copy
+@@ -7 +7,0 @@ from pathlib import Path
+-import time
+@@ -17 +17,41 @@ from train import evaluate, loader
+-def evaluate_run(run, config_path):
++def primary_targets(config):
++    _, _, test = build_datasets(config)
++    yield 'FF++ c23', test
++    for target in config.get('external', []):
++        if not Path(target['json']).exists():
++            yield target['dataset'], None
++            continue
++        yield from external_datasets(dict(config, external=[target]))
++
++
++def additional_targets(config):
++    c40 = json.loads(Path(config['data']['json']).read_text())['FaceForensics++']
++    groups = ('FF-real', 'FF-DF', 'FF-F2F', 'FF-FS', 'FF-NT')
++    if all(c40[group]['test'].get('c40') for group in groups):
++        control = copy.deepcopy(config)
++        control['data']['compression'] = 'c40'
++        _, _, test = build_datasets(control)
++        yield 'FF++ c40', test
++    else:
++        yield 'FF++ c40', None
++    for compression in ('c23', 'c40'):
++        name = f'FaceShifter {compression} (held-out)'
++        if not c40.get('FF-FSh', {}).get('test', {}).get(compression):
++            yield name, None
++            continue
++        target = copy.deepcopy(config)
++        target['data'].update(compression=compression, manipulations=['FF-FSh'])
++        _, _, test = build_datasets(target)
++        yield name, test
++
++
++def report_batches(batches, name, total):
++    frames = 0
++    for index, batch in enumerate(batches, 1):
++        yield batch
++        frames += len(batch['label'])
++        if index == 1 or index % 256 == 0 or frames == total:
++            print(f'EVAL_PROGRESS {name}: {frames:,}/{total:,} frames', flush=True)
++
++
++def evaluate_run(run, config_path, *, primary_only=False):
+@@ -35 +75 @@ def evaluate_run(run, config_path):
+-    def run_target(name,dataset,manifest_path):
++    def run_target(name,dataset):
+@@ -44 +84,4 @@ def evaluate_run(run, config_path):
+-        measured=evaluate(model,loader(dataset,config))
++        batches = loader(dataset, config)
++        if primary_only:
++            batches = report_batches(batches, name, len(dataset))
++        measured=evaluate(model,batches)
+@@ -49,22 +92,3 @@ def evaluate_run(run, config_path):
+-    _,_,test=build_datasets(config)
+-    run_target('FF++ c23',test,config['data']['json'])
+-    pending=[]
+-    for target in config.get('external',[]):
+-        if not Path(target['json']).exists():
+-            pending.append(target['dataset'])
+-            continue
+-        local=dict(config,external=[target])
+-        name,dataset=next(external_datasets(local))
+-        run_target(name,dataset,target['json'])
+-    c40=json.loads(Path(config['data']['json']).read_text())['FaceForensics++']
+-    if all('c40' in c40[group]['test'] and c40[group]['test']['c40'] for group in ['FF-real','FF-DF','FF-F2F','FF-FS','FF-NT']):
+-        import copy
+-        control=copy.deepcopy(config)
+-        control['data']['compression']='c40'
+-        _,_,test=build_datasets(control)
+-        run_target('FF++ c40',test,config['data']['json'])
+-    else:
+-        pending.append('FF++ c40')
+-    for compression in ['c23','c40']:
+-        name=f'FaceShifter {compression} (held-out)'
+-        if not c40.get('FF-FSh',{}).get('test',{}).get(compression):
++    pending = []
++    for name, dataset in primary_targets(config):
++        if dataset is None:
+@@ -72,6 +96,8 @@ def evaluate_run(run, config_path):
+-            continue
+-        import copy
+-        target=copy.deepcopy(config)
+-        target['data'].update(compression=compression,manipulations=['FF-FSh'])
+-        _,_,test=build_datasets(target)
+-        run_target(name,test,config['data']['json'])
++        else:
++            run_target(name, dataset)
++    if not primary_only:
++        for name, dataset in additional_targets(config):
++            if dataset is None:
++                pending.append(name)
++            else:
++                run_target(name, dataset)
+@@ -88,0 +115 @@ if __name__=='__main__':
++    parser.add_argument('--primary-only', action='store_true')
+@@ -90 +117 @@ if __name__=='__main__':
+-    evaluate_run(args.run,args.config)
++    evaluate_run(args.run, args.config, primary_only=args.primary_only)
+diff --git a/experiments/EXP-003-IMPROVEMENT-WGN/code/smoke_test.py b/experiments/EXP-003-IMPROVEMENT-WGN/code/smoke_test.py
+index a1ff86b..9584a09 100644
+--- a/experiments/EXP-003-IMPROVEMENT-WGN/code/smoke_test.py
++++ b/experiments/EXP-003-IMPROVEMENT-WGN/code/smoke_test.py
+@@ -60 +60 @@ def check(config, mode):
+-    elif config['method'] in ('degradation_control', 'degradation_consistency'):
++    elif config['method'] in common.DEGRADATION_METHODS:
+@@ -64,0 +65,2 @@ def check(config, mode):
++    if config['method'] in common.DEGRADATION_METHODS:
++        assert 'image_pair' in batch and 'path_pair' in batch
+@@ -84,0 +87,2 @@ def check(config, mode):
++        if config['method'] in common.FREQUENCY_BRANCH_METHODS:
++            assert model.energy_branch.projection.weight.grad.abs().sum() > 0
+diff --git a/experiments/EXP-003-IMPROVEMENT-WGN/code/train.py b/experiments/EXP-003-IMPROVEMENT-WGN/code/train.py
+index d4d3dd9..6e09b9a 100644
+--- a/experiments/EXP-003-IMPROVEMENT-WGN/code/train.py
++++ b/experiments/EXP-003-IMPROVEMENT-WGN/code/train.py
+@@ -251,0 +252,2 @@ def main():
++    if config['method'] in common.FREQUENCY_BRANCH_METHODS:
++        shutil.copy2(common.FREQUENCY_CODE / 'frequency_wgn.py', source_snapshot)
+@@ -259 +261 @@ def main():
+-        elif config['method'] in ('degradation_control', 'degradation_consistency'):
++        elif config['method'] in common.DEGRADATION_METHODS:
+diff --git a/experiments/EXP-006-DCT-WGN/code/compare.py b/experiments/EXP-006-DCT-WGN/code/compare.py
+new file mode 100644
+index 0000000..b6c0e9f
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/compare.py
+@@ -0,0 +1,75 @@
++"""Compare completed clean evaluations on matching held-out cohorts."""
++
++import argparse
++import json
++from pathlib import Path
++from statistics import mean
++
++
++FROZEN_EVALUATION = (
++    Path(__file__).resolve().parents[2] / 'EXP-002-WGN' / 'reproduction'
++    / 'artifacts' / 'baseline_final' / 'evaluation.json'
++)
++EXTERNAL = ('Celeb-DF-v2 official-direct', 'DFDC', 'WildDeepfake')
++IN_DOMAIN = 'FF++ c23'
++
++
++def matching_scores(evaluation, baseline):
++    scores = {}
++    for dataset in (*EXTERNAL, IN_DOMAIN):
++        metric = 'auc' if dataset == IN_DOMAIN else 'video_auc'
++        reference = baseline.get(dataset)
++        result = evaluation.get(dataset)
++        if result is None or reference is None:
++            raise ValueError(f'Missing completed evaluation for {dataset}')
++        fingerprint = reference.get('manifest_sha256')
++        if not fingerprint or result.get('manifest_sha256') != fingerprint:
++            raise ValueError(f'Different evaluation manifests for {dataset}')
++        scores[dataset] = result[metric] * 100
++    scores['Mean external video AUC'] = mean(scores[name] for name in EXTERNAL)
++    return scores
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--candidate', type=Path, required=True)
++    parser.add_argument('--control', type=Path)
++    parser.add_argument('--baseline', type=Path, default=FROZEN_EVALUATION)
++    parser.add_argument('--late-candidate', type=Path)
++    parser.add_argument('--early-reference', type=Path)
++    parser.add_argument('--degradation-control', type=Path)
++    parser.add_argument('--output', type=Path)
++    args = parser.parse_args()
++    baseline = json.loads(args.baseline.read_text(encoding='utf-8'))['datasets']
++    rows = {'Baseline': matching_scores(baseline, baseline)}
++    candidate_name = 'DCT + degradation' if args.degradation_control else 'DCT candidate'
++    comparisons = (('Late DCT', args.late_candidate), ('Local energy control', args.control),
++                   ('Early DCT', args.early_reference), ('Degradation control', args.degradation_control),
++                   (candidate_name, args.candidate))
++    for label, path in comparisons:
++        if path is not None:
++            try:
++                rows[label] = matching_scores(json.loads(path.read_text(encoding='utf-8'))['datasets'], baseline)
++            except ValueError as exc:
++                parser.error(f'{label}: {exc}')
++    references = (('Baseline', 'baseline'), ('Local energy control', 'control'),
++                  ('Late DCT', 'late DCT'), ('Early DCT', 'early DCT'),
++                  ('Degradation control', 'degradation control'))
++    references = [(label, name) for label, name in references if label in rows]
++    headers = ['Dataset', *rows, *(f'DCT gain vs {name} (pp)' for _, name in references)]
++    lines = ['| ' + ' | '.join(headers) + ' |', '| ' + ' | '.join(['---'] * len(headers)) + ' |']
++    for dataset in rows['Baseline']:
++        values = [f'{scores[dataset]:.2f}' for scores in rows.values()]
++        candidate = rows[candidate_name][dataset]
++        gains = [f'{candidate - rows[label][dataset]:+.2f}' for label, _ in references]
++        lines.append('| ' + ' | '.join([dataset, *values, *gains]) + ' |')
++    table = '\n'.join(lines) + '\n'
++    if args.output is not None:
++        temporary = args.output.with_suffix('.tmp')
++        temporary.write_text(table, encoding='utf-8')
++        temporary.replace(args.output)
++    print(table, end='')
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/experiments/EXP-006-DCT-WGN/code/configs/baseline.yaml b/experiments/EXP-006-DCT-WGN/code/configs/baseline.yaml
+new file mode 100644
+index 0000000..1440951
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/configs/baseline.yaml
+@@ -0,0 +1,41 @@
++experiment: WGN_exp006_baseline_5060ti
++method: baseline
++seed: 1024
++data:
++  root: C:/sp/data
++  json: C:/sp/data/FaceForensics++-official.json
++  image_size: 256
++  compression: c23
++  frames_per_real: 40
++  frames_per_fake: 10
++  manipulations: [FF-DF, FF-F2F, FF-FS, FF-NT]
++model:
++  backbone: mobilevit_s.cvnets_in1k
++  pretrained: true
++  gate_hidden_dim: 4
++training:
++  epochs: 25
++  micro_batch_size: 32
++  effective_batch_size: 32
++  workers: 4
++  cpu_threads: 4
++  learning_rate: 0.0001
++  weight_decay: 0.0
++  precision: fp32
++external:
++  - dataset: Celeb-DF-v2-official-direct
++    display_name: Celeb-DF-v2 official-direct
++    root: C:/sp/data
++    json: C:/sp/data/Celeb-DF-v2-official-direct.json
++    real_group: CelebDFv2Official_real
++    fake_group: CelebDFv2Official_fake
++  - dataset: DFDC
++    root: C:/sp/data
++    json: C:/sp/data/DFDC.json
++    real_group: DFDC_Real
++    fake_group: DFDC_Fake
++  - dataset: WildDeepfake
++    root: C:/sp/data
++    json: C:/sp/data/WildDeepfake.json
++    real_group: WildDeepfake_Real
++    fake_group: WildDeepfake_Fake
+diff --git a/experiments/EXP-006-DCT-WGN/code/configs/dct_band_energy.yaml b/experiments/EXP-006-DCT-WGN/code/configs/dct_band_energy.yaml
+new file mode 100644
+index 0000000..4601d7a
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/configs/dct_band_energy.yaml
+@@ -0,0 +1,41 @@
++experiment: WGN_exp006_dct_band_energy_5060ti
++method: dct_band_energy
++seed: 1024
++data:
++  root: C:/sp/data
++  json: C:/sp/data/FaceForensics++-official.json
++  image_size: 256
++  compression: c23
++  frames_per_real: 40
++  frames_per_fake: 10
++  manipulations: [FF-DF, FF-F2F, FF-FS, FF-NT]
++model:
++  backbone: mobilevit_s.cvnets_in1k
++  pretrained: true
++  gate_hidden_dim: 4
++training:
++  epochs: 25
++  micro_batch_size: 32
++  effective_batch_size: 32
++  workers: 4
++  cpu_threads: 4
++  learning_rate: 0.0001
++  weight_decay: 0.0
++  precision: fp32
++external:
++  - dataset: Celeb-DF-v2-official-direct
++    display_name: Celeb-DF-v2 official-direct
++    root: C:/sp/data
++    json: C:/sp/data/Celeb-DF-v2-official-direct.json
++    real_group: CelebDFv2Official_real
++    fake_group: CelebDFv2Official_fake
++  - dataset: DFDC
++    root: C:/sp/data
++    json: C:/sp/data/DFDC.json
++    real_group: DFDC_Real
++    fake_group: DFDC_Fake
++  - dataset: WildDeepfake
++    root: C:/sp/data
++    json: C:/sp/data/WildDeepfake.json
++    real_group: WildDeepfake_Real
++    fake_group: WildDeepfake_Fake
+diff --git a/experiments/EXP-006-DCT-WGN/code/configs/early_dct_band_energy.yaml b/experiments/EXP-006-DCT-WGN/code/configs/early_dct_band_energy.yaml
+new file mode 100644
+index 0000000..c7eed1d
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/configs/early_dct_band_energy.yaml
+@@ -0,0 +1,42 @@
++experiment: WGN_exp006_early_dct_band_energy_5060ti
++method: early_dct_band_energy
++seed: 1024
++data:
++  root: C:/sp/data
++  json: C:/sp/data/FaceForensics++-official.json
++  image_size: 256
++  compression: c23
++  frames_per_real: 40
++  frames_per_fake: 10
++  manipulations: [FF-DF, FF-F2F, FF-FS, FF-NT]
++model:
++  backbone: mobilevit_s.cvnets_in1k
++  pretrained: true
++  gate_hidden_dim: 4
++  energy_stage: stages.2
++training:
++  epochs: 25
++  micro_batch_size: 32
++  effective_batch_size: 32
++  workers: 4
++  cpu_threads: 4
++  learning_rate: 0.0001
++  weight_decay: 0.0
++  precision: fp32
++external:
++  - dataset: Celeb-DF-v2-official-direct
++    display_name: Celeb-DF-v2 official-direct
++    root: C:/sp/data
++    json: C:/sp/data/Celeb-DF-v2-official-direct.json
++    real_group: CelebDFv2Official_real
++    fake_group: CelebDFv2Official_fake
++  - dataset: DFDC
++    root: C:/sp/data
++    json: C:/sp/data/DFDC.json
++    real_group: DFDC_Real
++    fake_group: DFDC_Fake
++  - dataset: WildDeepfake
++    root: C:/sp/data
++    json: C:/sp/data/WildDeepfake.json
++    real_group: WildDeepfake_Real
++    fake_group: WildDeepfake_Fake
+diff --git a/experiments/EXP-006-DCT-WGN/code/configs/early_local_energy_control.yaml b/experiments/EXP-006-DCT-WGN/code/configs/early_local_energy_control.yaml
+new file mode 100644
+index 0000000..ffe0e92
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/configs/early_local_energy_control.yaml
+@@ -0,0 +1,42 @@
++experiment: WGN_exp006_early_local_energy_control_5060ti
++method: early_local_energy_control
++seed: 1024
++data:
++  root: C:/sp/data
++  json: C:/sp/data/FaceForensics++-official.json
++  image_size: 256
++  compression: c23
++  frames_per_real: 40
++  frames_per_fake: 10
++  manipulations: [FF-DF, FF-F2F, FF-FS, FF-NT]
++model:
++  backbone: mobilevit_s.cvnets_in1k
++  pretrained: true
++  gate_hidden_dim: 4
++  energy_stage: stages.2
++training:
++  epochs: 25
++  micro_batch_size: 32
++  effective_batch_size: 32
++  workers: 4
++  cpu_threads: 4
++  learning_rate: 0.0001
++  weight_decay: 0.0
++  precision: fp32
++external:
++  - dataset: Celeb-DF-v2-official-direct
++    display_name: Celeb-DF-v2 official-direct
++    root: C:/sp/data
++    json: C:/sp/data/Celeb-DF-v2-official-direct.json
++    real_group: CelebDFv2Official_real
++    fake_group: CelebDFv2Official_fake
++  - dataset: DFDC
++    root: C:/sp/data
++    json: C:/sp/data/DFDC.json
++    real_group: DFDC_Real
++    fake_group: DFDC_Fake
++  - dataset: WildDeepfake
++    root: C:/sp/data
++    json: C:/sp/data/WildDeepfake.json
++    real_group: WildDeepfake_Real
++    fake_group: WildDeepfake_Fake
+diff --git a/experiments/EXP-006-DCT-WGN/code/configs/local_energy_control.yaml b/experiments/EXP-006-DCT-WGN/code/configs/local_energy_control.yaml
+new file mode 100644
+index 0000000..aaffb59
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/configs/local_energy_control.yaml
+@@ -0,0 +1,41 @@
++experiment: WGN_exp006_local_energy_control_5060ti
++method: local_energy_control
++seed: 1024
++data:
++  root: C:/sp/data
++  json: C:/sp/data/FaceForensics++-official.json
++  image_size: 256
++  compression: c23
++  frames_per_real: 40
++  frames_per_fake: 10
++  manipulations: [FF-DF, FF-F2F, FF-FS, FF-NT]
++model:
++  backbone: mobilevit_s.cvnets_in1k
++  pretrained: true
++  gate_hidden_dim: 4
++training:
++  epochs: 25
++  micro_batch_size: 32
++  effective_batch_size: 32
++  workers: 4
++  cpu_threads: 4
++  learning_rate: 0.0001
++  weight_decay: 0.0
++  precision: fp32
++external:
++  - dataset: Celeb-DF-v2-official-direct
++    display_name: Celeb-DF-v2 official-direct
++    root: C:/sp/data
++    json: C:/sp/data/Celeb-DF-v2-official-direct.json
++    real_group: CelebDFv2Official_real
++    fake_group: CelebDFv2Official_fake
++  - dataset: DFDC
++    root: C:/sp/data
++    json: C:/sp/data/DFDC.json
++    real_group: DFDC_Real
++    fake_group: DFDC_Fake
++  - dataset: WildDeepfake
++    root: C:/sp/data
++    json: C:/sp/data/WildDeepfake.json
++    real_group: WildDeepfake_Real
++    fake_group: WildDeepfake_Fake
+diff --git a/experiments/EXP-006-DCT-WGN/code/frequency_wgn.py b/experiments/EXP-006-DCT-WGN/code/frequency_wgn.py
+new file mode 100644
+index 0000000..19f9eec
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/frequency_wgn.py
+@@ -0,0 +1,84 @@
++from __future__ import annotations
++
++import math
++
++import torch
++from torch import nn
++from torch.nn import functional as F
++
++from wgn.model import WaveletGuidedNetwork
++
++
++class LocalBandEnergy(nn.Module):
++    """Measure the energy distribution in overlapping 5 × 5 feature windows."""
++
++    window_size = 5
++    projection_channels = 4
++    band_count = 3
++
++    def __init__(self, in_channels: int, use_dct: bool) -> None:
++        super().__init__()
++        self.projection = nn.Conv2d(in_channels, self.projection_channels, 1, bias=False)
++        self.use_dct = use_dct
++        size = self.window_size
++        indices = torch.arange(size)
++        if use_dct:
++            basis = (math.pi / size * indices[:, None] * (indices + 0.5)).cos()
++            basis *= math.sqrt(2 / size)
++            basis[0] /= math.sqrt(2)
++            self.register_buffer('dct_basis', torch.kron(basis, basis), persistent=False)
++            order = indices[:, None] + indices[None, :]
++            bands = ((order > 0) & (order <= 2), (order >= 3) & (order <= 4), order >= 5)
++        else:
++            distance = (indices - size // 2).abs()
++            radius = torch.maximum(distance[:, None], distance[None, :])
++            bands = (radius == 0, radius == 1, radius == 2)
++        masks = torch.stack(bands, dim=-1).reshape(size**2, self.band_count).float()
++        self.register_buffer('band_masks', masks, persistent=False)
++
++    def forward(self, features: torch.Tensor) -> torch.Tensor:
++        projected = self.projection(features)
++        batch, channels, height, width = projected.shape
++        size = self.window_size
++        radius = size // 2
++        padded = F.pad(projected, (radius, radius, radius, radius), mode='replicate')
++        patches = F.unfold(padded, kernel_size=size)
++        patches = patches.reshape(batch, channels, size**2, height * width).transpose(-1, -2)
++        centered = patches - patches.mean(dim=-1, keepdim=True)
++        components = centered @ self.dct_basis.T if self.use_dct else centered
++        energy = components.square() @ self.band_masks
++        fractions = energy / energy.sum(dim=-1, keepdim=True).clamp_min(1e-6)
++        return fractions.transpose(-1, -2).reshape(batch, channels * self.band_count, height, width)
++
++
++class FrequencyBranchWGN(WaveletGuidedNetwork):
++    """Add a local band-energy branch in parallel with the original WGSA."""
++
++    def __init__(self, use_dct: bool, energy_stage: str | None = None, **kwargs) -> None:
++        super().__init__(**kwargs)
++        channels = self.backbone.num_features
++        energy_channels_in = channels
++        self.energy_feature_index = None
++        if energy_stage is not None:
++            for index, info in enumerate(self.backbone.feature_info):
++                if info['module'] == energy_stage:
++                    self.energy_feature_index = index
++                    energy_channels_in = info['num_chs']
++                    break
++            if self.energy_feature_index is None:
++                raise ValueError(f'Backbone has no intermediate feature named {energy_stage!r}')
++        self.energy_branch = LocalBandEnergy(energy_channels_in, use_dct=use_dct)
++        energy_channels = self.energy_branch.projection_channels * self.energy_branch.band_count
++        self.fusion[0] = nn.Conv2d(channels * 2 + energy_channels, channels, 1, bias=False)
++
++    def forward_features(self, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
++        if self.energy_feature_index is None:
++            features = self.backbone.forward_features(images)
++            band_energy = self.energy_branch(features)
++        else:
++            features, (early_features,) = self.backbone.forward_intermediates(
++                images, indices=[self.energy_feature_index]
++            )
++            band_energy = F.adaptive_avg_pool2d(self.energy_branch(early_features), features.shape[-2:])
++        guided, attention = self.wgsa(features)
++        return self.fusion(torch.cat((features, guided, band_energy), dim=1)), attention
+diff --git a/experiments/EXP-006-DCT-WGN/code/run_evaluation.py b/experiments/EXP-006-DCT-WGN/code/run_evaluation.py
+new file mode 100644
+index 0000000..5516b3a
+--- /dev/null
++++ b/experiments/EXP-006-DCT-WGN/code/run_evaluation.py
+@@ -0,0 +1,138 @@
++"""Preflight and run the locked EXP-006 comparison after final training."""
++
++from __future__ import annotations
++
++import argparse
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import time
++
++import torch
++import yaml
++
++from compare import EXTERNAL, FROZEN_EVALUATION, IN_DOMAIN
++
++
++CODE = Path(__file__).resolve().parent
++SHARED = CODE.parents[1] / 'EXP-003-IMPROVEMENT-WGN' / 'code'
++sys.path.insert(0, str(SHARED))
++
++from common import EARLY_FREQUENCY_METHODS, LATE_FREQUENCY_METHODS, atomic_json, config_load, sha256  # noqa: E402
++from evaluate import evaluate_run, primary_targets  # noqa: E402
++from preflight import inspect  # noqa: E402
++
++
++def preflight(config):
++    archive = json.loads(FROZEN_EVALUATION.read_text(encoding='utf-8'))['datasets']
++    results = {}
++    for name, dataset in primary_targets(config):
++        if name not in (IN_DOMAIN, *EXTERNAL) or name in results or dataset is None:
++            raise ValueError(f'Unexpected, duplicate, or missing cohort: {name}')
++        report = inspect(dataset, name, full_decode=False)
++        for field in ('frames', 'videos'):
++            if report[field] != archive[name][field]:
++                raise ValueError(f'{name}: expected {archive[name][field]} {field}, got {report[field]}')
++        results[name] = report
++        print(f'PREFLIGHT {name}: {report["frames"]:,} frames, {report["videos"]:,} videos', flush=True)
++    if results.keys() != {IN_DOMAIN, *EXTERNAL}:
++        raise ValueError(f'Missing locked cohorts: {sorted({IN_DOMAIN, *EXTERNAL} - results.keys())}')
++    return results
++
++
++def stage_baseline(runtime, source, reference, cached_evaluation=None):
++    artifacts = FROZEN_EVALUATION.parent
++    expected = json.loads((artifacts / 'CHECKPOINT.json').read_text(encoding='utf-8'))['sha256']
++    if sha256(source) != expected:
++        raise ValueError(f'The supplied checkpoint does not match the frozen EXP-002 SHA-256: {source}')
++    run = runtime / 'runs' / 'exp002_frozen_eval'
++    run.mkdir(parents=True, exist_ok=True)
++    checkpoint = run / 'best.pt'
++    if not checkpoint.is_file():
++        staged = run / 'best.pt.tmp'
++        shutil.copy2(source, staged)
++        staged.replace(checkpoint)
++    if sha256(checkpoint) != expected:
++        raise ValueError(f'Staged EXP-002 checkpoint checksum mismatch: {checkpoint}')
++    atomic_json(run / 'summary.json', json.loads((artifacts / 'summary.json').read_text(encoding='utf-8')))
++    config = config_load(artifacts / 'resolved_config.yaml')
++    config.update(data=reference['data'], external=reference['external'])
++    (run / 'resolved_config.yaml').write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
++    if cached_evaluation is not None:
++        evaluation = json.loads(cached_evaluation.read_text(encoding='utf-8'))
++        if evaluation['checkpoint_sha256'] != expected or evaluation['pending']:
++            raise ValueError('Cached baseline evaluation does not match the complete frozen run')
++        if not (run / 'evaluation.json').exists():
++            atomic_json(run / 'evaluation.json', evaluation)
++    print(f'PREFLIGHT frozen EXP-002 checkpoint SHA-256: {expected}', flush=True)
++    return run
++
++
++def training_complete(method, run):
++    progress = run / 'progress.json'
++    if not progress.is_file() or json.loads(progress.read_text(encoding='utf-8'))['status'] != 'complete':
++        return False
++    summary = json.loads((run / 'summary.json').read_text(encoding='utf-8'))
++    if summary['method'] != method or summary['pilot'] or summary['completed_epochs'] != 25:
++        raise ValueError(f'Expected a completed 25-epoch final run for {method}: {run}')
++    if not (run / 'best.pt').is_file():
++        raise FileNotFoundError(f'Missing selected checkpoint: {run / "best.pt"}')
++    return True
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--runtime', type=Path, required=True)
++    parser.add_argument('--baseline-checkpoint', type=Path, required=True)
++    parser.add_argument('--baseline-evaluation', type=Path, help='Reuse the frozen checkpoint results on identical cohorts')
++    parser.add_argument('--early', action='store_true', help='Evaluate the early-feature candidate and its control')
++    parser.add_argument('--late-candidate', type=Path, help='Completed late DCT evaluation for a matched comparison')
++    mode = parser.add_mutually_exclusive_group()
++    mode.add_argument('--prepare-only', action='store_true')
++    mode.add_argument('--wait', action='store_true', help='Start evaluation when both final runs complete')
++    args = parser.parse_args()
++
++    runtime = args.runtime.resolve()
++    methods = EARLY_FREQUENCY_METHODS if args.early else LATE_FREQUENCY_METHODS
++    runs = {method: runtime / 'runs' / f'{method}_final' for method in methods}
++    candidate_config, control_config = [config_load(run / 'resolved_config.yaml') for run in runs.values()]
++    for field in ('data', 'external'):
++        if candidate_config[field] != control_config[field]:
++            raise ValueError(f'The candidate and control use different {field} settings')
++    baseline = stage_baseline(runtime, args.baseline_checkpoint, candidate_config, args.baseline_evaluation)
++    cohorts = preflight(candidate_config)
++    atomic_json(runtime / 'evaluation_preflight.json', {'status': 'ready', 'datasets': cohorts})
++    if args.prepare_only:
++        return
++
++    if args.wait:
++        print('EVAL_WAIT: preflight passed; waiting for both final checkpoints', flush=True)
++        while not all(training_complete(method, run) for method, run in runs.items()):
++            time.sleep(5)
++    elif not all(training_complete(method, run) for method, run in runs.items()):
++        raise RuntimeError('Both final runs must finish before evaluation')
++
++    torch.set_num_threads(candidate_config['training'].get('cpu_threads', 4))
++    for method, run in (('exp002_frozen', baseline), *runs.items()):
++        print(f'EVAL_START {method}', flush=True)
++        result = evaluate_run(run, run / 'resolved_config.yaml', primary_only=True)
++        if result['pending'] or result['datasets'].keys() != cohorts.keys():
++            raise ValueError(f'Evaluation for {method} is missing a locked cohort')
++        print(f'EVAL_DONE {method}', flush=True)
++
++    report = runtime / 'evaluation_comparison.md'
++    command = [sys.executable, '-B', str(CODE / 'compare.py'),
++               '--baseline', str(baseline / 'evaluation.json'),
++               '--candidate', str(runs[methods[0]] / 'evaluation.json'),
++               '--control', str(runs[methods[1]] / 'evaluation.json'),
++               '--output', str(report)]
++    if args.late_candidate is not None:
++        command.extend(('--late-candidate', str(args.late_candidate)))
++    subprocess.run(command, check=True)
++    print(f'EVAL_COMPLETE {report}', flush=True)
++
++
++if __name__ == '__main__':
++    main()

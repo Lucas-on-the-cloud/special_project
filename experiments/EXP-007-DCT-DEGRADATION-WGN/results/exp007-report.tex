@@ -1,0 +1,193 @@
+% Compile with XeLaTeX or Tectonic and Noto Serif, Noto Sans and Noto Sans Symbols2.
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=19mm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,booktabs,xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\newfontfamily\diagramfont{Noto Sans Symbols2}
+\definecolor{ink}{HTML}{17333D}
+\definecolor{accent}{HTML}{21685B}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\hypersetup{pdftitle={EXP-007 | Early DCT and image degradation for WGN},pdflang={en}}
+\newcommand{\hlineat}[3]{\put(#1,#2){\rule{#3pt}{0.5pt}}}
+\newcommand{\vlineat}[3]{\put(#1,#2){\rule{0.5pt}{#3pt}}}
+\newcommand{\arrowrightat}[3]{\hlineat{#1}{#2}{#3}\put(\numexpr#1+#3\relax,#2){\makebox(0,0){\diagramfont ▸}}}
+\newcommand{\arrowupat}[3]{\vlineat{#1}{#2}{#3}\put(#1,\numexpr#2+#3\relax){\makebox(0,0){\diagramfont ▴}}}
+\newcommand{\arrowdownat}[3]{\vlineat{#1}{#2}{#3}\put(#1,#2){\makebox(0,0){\diagramfont ▾}}}
+
+\begin{document}
+
+{\sffamily\bfseries\color{accent} EXP-007}\hfill{\sffamily\small 4 December 2026}\par
+{\sffamily\color{ink}\LARGE\bfseries Early DCT and image degradation for WGN\par}
+
+\section{Objective}
+
+Can WGN detect deepfakes better on datasets it has never seen? We aimed
+to raise the mean AUC on three new datasets by 3--5 percentage points.
+
+\section{Proposed method}
+
+We added a Discrete Cosine Transform (DCT) branch next to the original
+Wavelet-Guided Spatial Attention (WGSA) branch. The DCT branch reads an
+earlier feature map, which has more spatial detail. It measures the
+share of energy in three frequency bands within each local
+\(5\times5\) window. We then join these features with the WGSA output
+and the final MobileViT-S features.
+
+\begin{figure}[!htb]
+\centering
+{\sffamily\footnotesize
+\setlength{\unitlength}{1pt}
+\begin{picture}(468,87)(0,15)
+  \color{ink}
+  \put(2,47){\framebox(58,22){\shortstack{Face crop\\\(256\times256\)}}}
+  \put(76,47){\framebox(87,22){\shortstack{MobileViT-S stage 3\\\(32\times32\)}}}
+  \put(179,47){\framebox(76,22){\shortstack{Final features\\\(8\times8\)}}}
+  \put(271,47){\framebox(59,22){WGSA}}
+  \put(369,47){\framebox(96,22){\shortstack{\(1\times1\) fusion\\Real or fake score}}}
+  \arrowrightat{60}{58}{13}
+  \arrowrightat{163}{58}{13}
+  \arrowrightat{255}{58}{13}
+  \arrowrightat{330}{58}{36}
+  \vlineat{217}{31}{16}
+  \hlineat{217}{31}{200}
+  \arrowupat{417}{31}{13}
+  \put(317,25){\makebox(0,0){Final feature skip}}
+  \color{accent}
+  \put(190,78){\framebox(137,22){\shortstack{Local DCT band energy\\Average to \(8\times8\)}}}
+  \vlineat{120}{69}{20}
+  \arrowrightat{120}{89}{67}
+  \hlineat{327}{89}{90}
+  \arrowdownat{417}{72}{17}
+\end{picture}}
+\caption{Both frequency branches feed the same classifier.}
+\end{figure}
+
+During training, the same model sees two versions of each face crop.
+One is clean. The other may be cropped, resized, compressed, blurred
+or changed in color. Both versions have the same label.
+
+\section{Results}
+
+The tables use the layout of the original WGN paper~\cite{wgn}. All
+scores are percentages. AUC measures how well the model ranks real and
+fake samples. ACC is accuracy.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Frame ACC and AUC on FF++ and FaceShifter.}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{FF++ (c23)} & \multicolumn{2}{c}{FF++ (c40)}
+& \multicolumn{2}{c}{FaceShifter (c23)} & \multicolumn{2}{c}{FaceShifter (c40)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Method & ACC & AUC & ACC & AUC & ACC & AUC & ACC & AUC \\
+\midrule
+WGN (paper) & 95.32 & 98.90 & 80.20 & 89.00 & 98.00 & 99.92 & 94.99 & 98.66 \\
+EXP-007     & 94.49 & 98.22 & 79.31 & 88.37 & 98.37 & 98.63 & 95.10 & 97.71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AUC fell by 0.63--1.29 points across the four tests. FaceShifter accuracy
+rose by 0.37 points at c23 and 0.11 at c40.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Cross-dataset AUC after training on FF++ (c23).}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & Celeb-DF & DFDC & WildDeepfake \\
+\midrule
+WGN (paper) & 77.62 & 70.41 & 68.65 \\
+EXP-007     & \textbf{83.52} & \textbf{76.18} & \textbf{78.05} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+AUC rose by 5.90, 5.77 and 9.40 points, respectively. Mean AUC reached
+\textbf{79.25\%}, up \textbf{7.03 points} from the paper's reported
+scores. We averaged frame scores within each video. The paper leaves
+that step unspecified.
+
+\clearpage
+
+\begin{table}[!htb]
+\centering\small
+\caption{Frame AUC for cross-manipulation tests on FF++ (c23).}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Testing set} & \\
+\cmidrule(lr){3-6}
+Training set & Method & DF & F2F & FS & NT & Avg \\
+\midrule
+DF & WGN (paper) & 99.93 & 72.94 & 39.02 & 77.73 & 72.40 \\
+   & EXP-007     & 99.85 & 67.68 & 45.45 & 65.11 & 69.52 \\
+\addlinespace
+F2F & WGN (paper) & 84.31 & 99.23 & 52.19 & 70.13 & 76.47 \\
+    & EXP-007     & 79.71 & 98.92 & 61.75 & 59.26 & 74.91 \\
+\addlinespace
+FS & WGN (paper) & 64.53 & 69.93 & 99.79 & 48.31 & 70.64 \\
+   & EXP-007     & 67.57 & 62.24 & 99.54 & 48.66 & 69.50 \\
+\addlinespace
+NT & WGN (paper) & 88.51 & 70.56 & 46.74 & 97.93 & 75.93 \\
+   & EXP-007     & 88.07 & 71.75 & 46.09 & 97.81 & 75.93 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DF is DeepFakes, F2F is Face2Face, FS is FaceSwap and NT is NeuralTextures.
+Each row average includes all four tests. When we count only the 12
+tests on unseen manipulation types, mean AUC fell from 65.41\% to 63.61\%
+(\(-1.80\) points). The largest drops came when testing on NT after
+training on DF or F2F.
+
+\textbf{Finding.} The gains were on new datasets. With the same test data
+and scoring rule, mean AUC was 8.80 points above our reproduced WGN
+(EXP-002) and 2.37 points above WGN with degradation alone (EXP-003).
+These results use one training seed.
+
+\section{Experimental setup}
+
+\textbf{Data.} We used the official FaceForensics++ video split, with
+720 training, 140 validation and 140 test videos per group. We sampled
+40 frames per real video and 10 per fake video. We used
+\(256\times256\) face crops.
+
+\textbf{Model.} We took the \(32\times32\) map from MobileViT-S
+\texttt{stages.2}. A \(1\times1\) layer reduced it to four channels.
+We applied DCT to local windows, kept three band energy shares per
+channel and pooled them to \(8\times8\). We joined the 12 DCT channels
+with the final and WGSA maps, then fused them with a \(1\times1\) layer.
+
+\textbf{Training.} We started from ImageNet weights and trained for 25
+epochs, with seed 1024 and 32 image pairs per batch. We used Adam with
+an initial learning rate of \(10^{-4}\) and a cosine schedule. We added
+the binary cross-entropy loss of the clean and changed images. The
+changed view used up to 4\% crop jitter, a 50--100\% downscale, JPEG
+quality 30--95, blur and color jitter. We saved the model with the
+highest accuracy on clean validation crops.
+
+\textbf{Testing.} We used clean test crops at their dataset's compression
+level. Table 1 uses one trained model for each dataset and compression
+level. Table 2 uses the full FF++ (c23) model. For Table 3, each model
+trains on real faces and one fake type, then tests on all four types.
+
+\textbf{Code.} Use \texttt{code/run\_experiment.py} for the main model
+and \texttt{code/run\_paper\_tables.py} for the other Table 1 and Table 3
+models. The settings are in \texttt{code/configs/early\_dct\_degradation.yaml}.
+
+\begin{thebibliography}{1}
+\small
+\bibitem{wgn} T. Ghosh and R. Naskar.
+\textit{WGN: Wavelet-Guided Network for Efficient and Generalised Deepfake Detection}.
+CVPR Workshops, pp. 10984--10993, 2026.
+\href{https://openaccess.thecvf.com/content/CVPR2026W/PPMisDet/papers/Ghosh_WGN_Wavelet-Guided_Network_for_Efficient_and_Generalised_Deepfake_Detection_CVPRW_2026_paper.pdf}{Paper PDF}.
+\end{thebibliography}
+
+\end{document}

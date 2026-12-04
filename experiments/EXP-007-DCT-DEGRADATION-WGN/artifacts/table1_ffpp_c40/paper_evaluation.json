@@ -1,0 +1,14 @@
+{
+  "checkpoint_sha256": "71d94d78c84ca0959bc4f9dd9168b76d2c09598efb7786e2cbb6860832ddb830",
+  "label": "FF++ c40",
+  "metrics": {
+    "accuracy": 0.793125,
+    "auc": 0.8836877551020409,
+    "frames": 11200,
+    "loss": 0.49483026031138644,
+    "video_accuracy": 0.8371428571428572,
+    "video_auc": 0.9330357142857143,
+    "videos": 700
+  },
+  "table": 1
+}

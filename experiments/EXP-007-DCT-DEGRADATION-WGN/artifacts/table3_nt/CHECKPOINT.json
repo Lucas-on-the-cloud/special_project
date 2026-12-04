@@ -1,0 +1,12 @@
+{
+  "browser": "https://huggingface.co/lucashwang0102/wgn-checkpoints/blob/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt",
+  "bytes": 23237214,
+  "download": "https://huggingface.co/lucashwang0102/wgn-checkpoints/resolve/main/experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt",
+  "remote_path": "experiments/EXP-007-DCT-DEGRADATION-WGN/artifacts/table3_nt/best.pt",
+  "repo_id": "lucashwang0102/wgn-checkpoints",
+  "repository": "https://huggingface.co/lucashwang0102/wgn-checkpoints",
+  "schema_version": 1,
+  "sha256": "d20f3c050581fa1a26f2ec7d2cb27b20ea616e62a2277a09d5bb30ddc5278d4e",
+  "storage": "huggingface_public_model_repo",
+  "uploaded_at": "2026-12-04T14:38:00+08:00"
+}

@@ -249,6 +249,8 @@ def main():
     import shutil
     for source in ROOT.glob('*.py'):
         shutil.copy2(source, source_snapshot/source.name)
+    if config['method'] in common.FREQUENCY_BRANCH_METHODS:
+        shutil.copy2(common.FREQUENCY_CODE / 'frequency_wgn.py', source_snapshot)
     started = time.monotonic()
     for epoch in range(start_epoch, config['training']['epochs']):
         seed_all(config['seed'] + epoch)
@@ -256,7 +258,7 @@ def main():
         dataset = Subset(train, curriculum_indices(ranking, train.records, fraction)) if ranking is not None else train
         if config['method'] in ('temporal', 'temporal_control'):
             dataset = PairedDataset(train)
-        elif config['method'] in ('degradation_control', 'degradation_consistency'):
+        elif config['method'] in common.DEGRADATION_METHODS:
             dataset = DegradationPairDataset(train, config)
         training = train_epoch(model, loader(dataset, config, True, epoch), optimizer, config, epoch, args.max_train_steps)
         validation = evaluate(model, loader(val, config))
